@@ -1,0 +1,10 @@
+# ESP32-CAM + Ollama classifier (backend.py)
+requests>=2.31
+ollama>=0.4
+
+# Webcam/stream quality-control prototype (test.py)
+opencv-python>=4.9
+torch>=2.2
+torchvision>=0.17
+timm>=1.0
+ultralytics>=8.3

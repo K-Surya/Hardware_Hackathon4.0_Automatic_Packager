@@ -1,0 +1,4 @@
+(sym_lib_table (version 7)
+(lib (name "hardware_hack")(type "KiCad")(uri "${KIPRJMOD}/hardware_hack.kicad_sym")(options "")(descr ""))
+(lib (name "PCBCupid")(type "KiCad")(uri "${KIPRJMOD}/GD005-Glyph-C5.kicad_sym")(options "")(descr ""))
+)

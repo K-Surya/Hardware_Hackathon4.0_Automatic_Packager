@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb"><title>FirmGen · Packing console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">F</span><span>firmgen<span class="brand-sub">SORTING SYSTEMS</span></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav-item active" href="/"><span class="nav-icon">▦</span> Packing console</a>
+    <a class="nav-item" href="/docs" target="_blank"><span class="nav-icon">⌘</span> API reference <span class="external">↗</span></a>
+    <div class="side-bottom"><span class="pulse-dot"></span><span id="connection-label">Connecting to backend</span><span class="version">v1.0</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">OPERATIONS / LINE 01</div><h1>Packing console</h1></div><div class="top-right"><div class="clock" id="clock">--:--:--</div><button class="icon-button" id="refresh-button" title="Refresh status">↻</button><div class="avatar">OP</div></div></header>
+    <div class="content">
+      <section class="welcome-row"><div><h2>Good work starts with a clear view.</h2><p>Monitor the conveyor, camera and classification buffer from one place.</p></div><div class="live-chip"><span class="pulse-dot"></span><span id="live-label">SYSTEM CHECK</span></div></section>
+
+      <section class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>CONTROLLER</span><span class="stat-icon mint">⌁</span></div><div class="stat-value" id="controller-state">—</div><div class="stat-foot"><span class="tiny-dot" id="stby-dot"></span><span id="stby-state">Checking standby</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>CLASSIFICATION BUFFER</span><span class="stat-icon violet">◫</span></div><div class="stat-value"><span id="buffer-count">0</span><span class="stat-denom" id="buffer-capacity"> / 3</span></div><div class="bar-track"><div class="bar-fill" id="buffer-fill"></div></div></article>
+        <article class="stat-card"><div class="stat-top"><span>ACCEPTED</span><span class="stat-icon mint">✓</span></div><div class="stat-value" id="accept-count">—</div><div class="stat-foot">Verified by controller</div></article>
+        <article class="stat-card"><div class="stat-top"><span>REJECTED</span><span class="stat-icon amber">↗</span></div><div class="stat-value" id="reject-count">—</div><div class="stat-foot">Verified by controller</div></article>
+      </section>
+
+      <section class="work-grid">
+        <article class="panel flow-panel">
+          <div class="panel-head"><div><div class="eyebrow">AUTOMATION</div><h3>Packing loop</h3></div><span class="status-pill" id="packing-pill"><span class="tiny-dot"></span> STOPPED</span></div>
+          <div class="flow-map">
+            <div class="flow-step"><div class="flow-icon camera-icon">◎</div><div><b>Capture</b><small>Camera frame</small></div></div><div class="flow-arrow">→</div>
+            <div class="flow-step"><div class="flow-icon model-icon">✳</div><div><b>Classify</b><small>Vision model</small></div></div><div class="flow-arrow">→</div>
+            <div class="flow-step"><div class="flow-icon queue-icon">▤</div><div><b>Buffer</b><small>Next IR request</small></div></div><div class="flow-arrow">→</div>
+            <div class="flow-step"><div class="flow-icon belt-icon">↗</div><div><b>Conveyor</b><small>Controller cycle</small></div></div>
+          </div>
+          <div class="loop-note"><span class="note-icon">i</span><span>The loop prepares a camera decision, buffers it, then advances the belt. On an IR trigger, the controller receives the next buffered decision and completes the sort.</span></div>
+          <div class="panel-actions"><button class="button button-primary" id="packing-start">▶ <span>Start packing</span></button><button class="button button-stop" id="packing-stop" disabled>■ <span>Stop loop</span></button><span class="action-hint" id="packing-message">Ready when you are</span></div><div class="stop-note">Stopping prevents the next cycle; an accepted conveyor move finishes safely.</div>
+        </article>
+
+        <article class="panel camera-panel"><div class="panel-head"><div><div class="eyebrow">VISUAL INSPECTION</div><h3>Camera preview</h3></div><button class="button button-secondary small" id="capture-button">◎ Capture image</button></div>
+          <div class="preview" id="preview"><div class="preview-grid"></div><div class="preview-placeholder"><div class="camera-lens">◎</div><b>No image captured</b><span>Capture a frame to inspect the conveyor view</span></div><img id="preview-image" alt="Latest camera frame"></div>
+          <div class="preview-foot"><span><span class="tiny-dot"></span> <span id="camera-status">Camera standing by</span></span><span class="mono" id="capture-time">—</span></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel command-panel"><div class="panel-head"><div><div class="eyebrow">MANUAL OVERRIDE</div><h3>Conveyor commands</h3></div><span class="manual-tag">DIRECT CONTROL</span></div>
+          <div class="command-form"><label for="duration">Move duration <span>1–15,000 ms</span></label><div class="input-wrap"><input id="duration" type="number" min="1" max="15000" value="1500"><span>ms</span></div></div>
+          <div class="command-buttons"><button class="button button-dark" id="forward-button">↑ <span>CON_FOR</span></button><button class="button button-outline" id="reverse-button">↓ <span>CON_REV</span></button></div>
+          <div class="command-result" id="command-result">Commands are sent to the ESP32 controller.</div>
+        </article>
+        <article class="panel activity-panel"><div class="panel-head"><div><div class="eyebrow">SYSTEM FEED</div><h3>Recent activity</h3></div><button class="text-button" id="clear-activity">Clear</button></div><div class="activity-list" id="activity-list"><div class="empty-activity">Waiting for system activity…</div></div></article>
+      </section>
+      <footer>FIRMGEN SORTING SYSTEMS <span>·</span> LOCAL CONTROL PLANE</footer>
+    </div>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body></html>
